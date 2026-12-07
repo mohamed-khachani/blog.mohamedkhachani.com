@@ -1,0 +1,19 @@
+---
+import { render } from 'astro:content';
+import { articles } from '../../lib/articles';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { components } from '../../components/mdx';
+export async function getStaticPaths() {
+  return (await articles()).map((article) => ({
+    params: { slug: article.id },
+    props: { article },
+  }));
+}
+const { article } = Astro.props;
+const { Content, headings } = await render(article);
+const all = await articles();
+---
+
+<ArticleLayout article={article} all={all} headings={headings}>
+  <Content components={components} />
+</ArticleLayout>

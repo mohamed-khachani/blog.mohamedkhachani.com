@@ -1,0 +1,110 @@
+---
+{
+  "title": "Gradient descent, from intuition to implementation",
+  "description": "What it means to learn, one small step at a time. A visual and practical guide to optimizing a loss function.",
+  "topic": "artificial-intelligence",
+  "tags": [
+    "machine-learning",
+    "python",
+    "optimization"
+  ],
+  "publishedAt": "2026-12-06",
+  "draft": false,
+  "featured": true,
+  "difficulty": "intermediate"
+}
+---
+
+
+<Note>This is an educational example. The curves and measurements are synthetic, designed to make the behavior of an optimizer visible.</Note>
+
+A model begins with a guess. A loss function tells us how poor that guess is. An optimizer decides what to change next. This simple loop is the starting point for a surprising amount of machine learning.
+
+Gradient descent turns local information into an update rule. It does not need a map of the entire landscape. It needs a direction, a step size, and a way to evaluate where it landed.
+
+## Start with a bowl
+
+Consider the function $f(x)=x^2$. Its minimum is easy to identify: $x=0$. Pretend we do not know that answer and begin at $x=3$. The derivative, $f'(x)=2x$, tells us that the function rises as we move to the right.
+
+To reduce the value, move in the opposite direction:
+
+$$
+x_{t+1}=x_t-\eta\,f'(x_t).
+$$
+
+Here $\eta$ is the learning rate. With $\eta=0.15$, the first update takes us from $3$ to $2.1$. The loss falls from $9$ to $4.41$. Repeating the operation moves us closer to zero.
+
+<GradientDemo />
+
+### Why the step size matters
+
+Substitute the derivative into the update rule: $x_{t+1}=(1-2\eta)x_t$. The behavior now depends entirely on the multiplier. If its absolute value is less than one, the iterates converge to zero. If it is negative, they alternate sides of the bowl.
+
+<Theorem title="Convergence on a quadratic" number={1} id="quadratic-convergence">
+For $f(x)=x^2$, gradient descent converges from any finite initial point when $0 < \eta < 1$.
+</Theorem>
+
+<Proof>
+After $t$ updates, $x_t=(1-2\eta)^t x_0$. Under the stated condition, $|1-2\eta|<1$, so this term tends to zero as $t$ grows.
+</Proof>
+
+A large learning rate is not automatically faster. At $\eta=1$, the iterates bounce between equal and opposite values forever. Above one, the magnitude grows. Try a rate near one in the demonstration to see the oscillation.
+
+## Put the rule into code
+
+We can implement the entire optimizer in a few lines. Keeping the loss and its derivative separate makes the numerical assumptions explicit.
+
+```python title="gradient_descent.py" numbers {6-8}
+def loss(x: float) -> float:
+    return x * x
+
+x = 3.0
+learning_rate = 0.15
+for step in range(20):
+    gradient = 2.0 * x
+    x -= learning_rate * gradient
+    print(f"{step:02d}: x={x:.6f}, loss={loss(x):.6f}")
+```
+
+This loop does not stop based on convergence. A practical optimizer should have a maximum iteration count and a tolerance, and should detect non-finite values. A small gradient is evidence of a stationary point, not a guarantee of a useful global minimum.
+
+## From one variable to many
+
+For parameters $\theta\in\mathbb{R}^d$, replace the derivative with the gradient, the vector of partial derivatives:
+
+$$
+\theta_{t+1}=\theta_t-\eta\nabla_\theta L(\theta_t).
+$$
+
+The direction $-\nabla L$ gives the steepest local decrease under the Euclidean norm. That qualification matters: changing the geometry of parameter space changes what we mean by a steep step.
+
+<Definition title="Learning rate">
+A scalar controlling the magnitude of an optimization update. It is a property of the optimization procedure, rather than a parameter learned by this basic algorithm.
+</Definition>
+
+In a linear regression model, the parameters describe a plane. In a neural network, they include the weights and biases of every layer. The arithmetic becomes larger, but the basic update remains recognizable.
+
+## Read a training curve carefully
+
+A falling training loss tells us that the optimizer is fitting the training objective. It does not establish that the model generalizes, that the data are representative, or that the objective measures what we really care about.
+
+<Chart title="A synthetic optimization trace" xLabel="Iteration" yLabel="Loss" label="Training loss" data={[{x:0,y:9},{x:1,y:4.41},{x:2,y:2.16},{x:3,y:1.06},{x:4,y:0.52},{x:5,y:0.25},{x:6,y:0.12},{x:7,y:0.06}]} />
+
+<Tip>Track a validation metric separately. If training loss improves while validation performance degrades, taking more optimization steps may make the actual problem worse.</Tip>
+
+### Questions to ask before tuning
+
+- Is the gradient correct? Compare it with a finite-difference estimate on a small input.
+- Are features scaled sensibly? Highly different scales can make the loss poorly conditioned.
+- Does the loss stay finite? Check overflow, invalid inputs, and division by zero.
+- Is there a reproducible baseline? Keep random seeds, data splits, and optimizer settings recorded.
+
+## What the bowl leaves out
+
+Real objectives can contain saddle points, flat directions, noisy gradients, and badly conditioned valleys. Mini-batch gradient descent replaces an exact gradient with a data-dependent estimate. Momentum and adaptive optimizers add state to the update.
+
+The simple quadratic is useful because every assumption is visible. It is a laboratory for understanding an update rule, not a faithful miniature of every neural network.
+
+For a broader treatment of numerical optimization, see Nocedal and Wright.<Cite id="nocedal" number={1} />
+
+<References items={[{id:'nocedal',title:'Numerical Optimization',authors:['Jorge Nocedal','Stephen J. Wright'],year:2006,url:'https://doi.org/10.1007/978-0-387-40065-5'}]} />

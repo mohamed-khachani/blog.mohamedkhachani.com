@@ -1,0 +1,12 @@
+---
+interface Props {
+  title: string;
+  open?: boolean;
+}
+const { title, open = false } = Astro.props;
+---
+
+<details class="technical-details" open={open}>
+  <summary>{title}</summary>
+  <slot />
+</details>

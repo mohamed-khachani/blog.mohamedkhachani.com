@@ -1,0 +1,32 @@
+---
+interface Props {
+  id: string;
+  number?: number;
+}
+const { id, number } = Astro.props;
+if (!/^[\w-]+$/.test(id))
+  throw new Error(
+    'Citation IDs must contain letters, numbers, underscores, or hyphens',
+  );
+const locals = Astro.locals as {
+  citations?: Map<string, { number: number; count: number }>;
+};
+const citations = (locals.citations ??= new Map());
+const entry = citations.get(id) ?? {
+  number: number ?? citations.size + 1,
+  count: 0,
+};
+entry.count++;
+citations.set(id, entry);
+const anchor = `cite-${id}${entry.count > 1 ? `-${entry.count}` : ''}`;
+---
+
+<a
+  class="citation"
+  href={`#ref-${id}`}
+  id={anchor}
+  data-citation={id}
+  aria-label={`Reference ${number ?? entry.number}`}
+>
+  [{number ?? entry.number}]
+</a>

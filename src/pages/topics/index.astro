@@ -1,0 +1,31 @@
+---
+import { pageTitle } from '../../lib/seo';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { populatedTopics } from '../../lib/topics';
+import { articles } from '../../lib/articles';
+const all = await articles();
+const topics = populatedTopics(all);
+---
+
+<BaseLayout title={pageTitle('Topics')}>
+  <div class="shell page-content">
+    <header class="page-heading">
+      <div class="eyebrow">FOLLOW YOUR CURIOSITY</div>
+      <h1>
+        A few connected ideas<span class="blue">.</span>
+      </h1>
+      <p>Different lenses for understanding the same complicated world.</p>
+    </header>
+    <div class="topics-grid">
+      {topics.map((t, i) => (
+        <a class="topic-item" href={`/topics/${t.id}/`}>
+          <span class="mono subtle">
+            {String(i + 1).padStart(2, '0')} / {t.count} ARTICLES
+          </span>
+          <h2>{t.name} ↗</h2>
+          <p>{t.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import { Code } from 'astro:components';
+import type { ComponentProps } from 'astro/types';
+import LinkCard from './LinkCard.astro';
+interface Props {
+  user: string;
+  id: string;
+  title?: string;
+  code?: string;
+  lang?: ComponentProps<typeof Code>['lang'];
+}
+const { user, id, title = 'GitHub Gist', code, lang = 'text' } = Astro.props;
+if (!/^[\w-]+$/.test(user) || !/^[a-f0-9]+$/.test(id))
+  throw new Error('Invalid Gist user or ID');
+---
+
+<div class="github-gist">
+  <LinkCard
+    href={`https://gist.github.com/${user}/${id}`}
+    title={title}
+    description={
+      code
+        ? 'Static source preview; open the original for its full history.'
+        : 'Open the source and revision history on GitHub.'
+    }
+  />
+  {code && <Code code={code} lang={lang} />}
+</div>

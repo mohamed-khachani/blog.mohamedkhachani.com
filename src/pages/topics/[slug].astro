@@ -1,0 +1,37 @@
+---
+import { pageTitle } from '../../lib/seo';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleList from '../../components/blog/ArticleList.astro';
+import { populatedTopics } from '../../lib/topics';
+import { articles } from '../../lib/articles';
+export async function getStaticPaths() {
+  return populatedTopics(await articles()).map((topic) => ({
+    params: { slug: topic.id },
+    props: { topic },
+  }));
+}
+const { topic } = Astro.props;
+const all = (await articles()).filter((a) => a.data.topic === topic.id);
+---
+
+<BaseLayout title={pageTitle(topic.name)} description={topic.description}>
+  <div class="shell page-content">
+    <header class="page-heading">
+      <a class="eyebrow" href="/topics/">
+        ← ALL TOPICS
+      </a>
+      <h1>
+        {topic.name}
+        <span class="blue">.</span>
+      </h1>
+      <p>{topic.description}</p>
+    </header>
+    {all.length ? (
+      <ArticleList all={all} group={`topic-${topic.id}`} />
+    ) : (
+      <p class="empty-state">
+        A fresh page in the notebook. Articles on this topic will appear here.
+      </p>
+    )}
+  </div>
+</BaseLayout>

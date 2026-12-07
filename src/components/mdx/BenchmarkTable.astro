@@ -1,0 +1,79 @@
+---
+interface Props {
+  title: string;
+  columns: string[];
+  rows: (string | number)[][];
+  sortable?: boolean;
+  best?: 'min' | 'max';
+  synthetic?: boolean;
+  csv?: boolean;
+}
+const {
+  title,
+  columns,
+  rows,
+  sortable = true,
+  best,
+  synthetic = false,
+  csv = true,
+} = Astro.props;
+const csvData = [columns, ...rows]
+  .map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(','))
+  .join('\n');
+---
+
+<div class="data-table-wrap">
+  <table class="data-table" data-sortable={sortable || undefined}>
+    <caption>{title}</caption>
+    <thead>
+      <tr>
+        {columns.map((col, i) => (
+          <th scope="col" aria-sort={sortable ? 'none' : undefined}>
+            {sortable ? (
+              <button data-sort-column={i}>
+                {col} <span aria-hidden="true">↕</span>
+              </button>
+            ) : (
+              col
+            )}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          {row.map((v, i) => (
+            <td
+              class:list={{
+                numeric: typeof v === 'number',
+                best:
+                  best &&
+                  typeof v === 'number' &&
+                  v ===
+                    Math[best](
+                      ...rows.map((r) => Number(r[i])).filter((n) => !isNaN(n)),
+                    ),
+              }}
+            >
+              {v}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<div class="table-note">
+  <span>
+    {synthetic ? 'Illustrative synthetic data. Not measured results.' : ''}
+  </span>
+  {csv && (
+    <a
+      href={`data:text/csv;charset=utf-8,${encodeURIComponent(csvData)}`}
+      download="data.csv"
+    >
+      Download CSV ↓
+    </a>
+  )}
+</div>

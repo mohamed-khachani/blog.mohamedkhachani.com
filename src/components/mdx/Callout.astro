@@ -1,0 +1,36 @@
+---
+interface Props {
+  kind?: string;
+  title?: string;
+  id?: string;
+  number?: string | number;
+}
+const { kind = 'Note', title, id, number } = Astro.props;
+const academic = [
+  'Theorem',
+  'Proof',
+  'Lemma',
+  'Algorithm',
+  'Definition',
+].includes(kind);
+---
+
+<aside
+  id={id}
+  class:list={[academic ? 'academic' : 'callout', kind.toLowerCase()]}
+  role={academic ? undefined : 'note'}
+>
+  <header>
+    {kind}
+    {number && ` ${number}`}
+    {title && ` — ${title}`}
+  </header>
+  <div>
+    <slot />
+  </div>
+  {kind === 'Proof' && (
+    <span class="proof-end" aria-label="End of proof">
+      □
+    </span>
+  )}
+</aside>

@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleRow from '../components/blog/ArticleRow.astro';
+import { articles, minutes, articleUrl, dateLabel } from '../lib/articles';
+import { populatedTopics } from '../lib/topics';
+import { topicName } from '../config/topics';
+import { site } from '../config/site';
+const all = await articles();
+const featured = all.filter((a) => a.data.featured).slice(0, 2);
+const latest = all
+  .filter((a) => !featured.some((f) => f.id === a.id))
+  .slice(0, 5);
+const topics = populatedTopics(all);
+---
+
+<BaseLayout>
+  <div class="shell home-page">
+    <section class="home-opening" aria-labelledby="home-title">
+      <p class="eyebrow">A notebook by {site.author}</p>
+      <h1 id="home-title">
+        Thinking in systems<span class="blue">.</span>
+      </h1>
+      <p class="home-description">{site.introduction}</p>
+      <div class="home-byline">
+        <a href="/about/">About the author ↗</a>
+        <span>
+          {all.length} articles
+          {all[0] && ` · Last published ${dateLabel(all[0].data.publishedAt)}`}
+        </span>
+      </div>
+    </section>
+    {featured.length > 0 && (
+      <section class="home-selected" aria-labelledby="selected-title">
+        <div class="section-heading">
+          <h2 id="selected-title">Selected writing</h2>
+          <span class="section-caption">A place to start</span>
+        </div>
+        <div class="selected-grid">
+          {featured.map((a, i) => (
+            <article class="selected-note">
+              <div class="selected-meta">
+                <span class="mono">0{i + 1}</span>
+                <a href={`/topics/${a.data.topic}/`}>
+                  {topicName(a.data.topic)}
+                </a>
+              </div>
+              <h3>
+                <a href={articleUrl(a.id)}>{a.data.title}</a>
+              </h3>
+              <p>{a.data.description}</p>
+              <a class="selected-read" href={articleUrl(a.id)}>
+                Read article <span aria-hidden="true">↗</span>
+                <span class="sr-only">: {a.data.title}</span>
+              </a>
+              <span class="selected-time">{minutes(a.id)} min read</span>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+    <section class="home-latest" aria-labelledby="latest-title">
+      <div class="section-heading">
+        <h2 id="latest-title">Recent notes</h2>
+        <a class="text-link small" href="/blog/">
+          All writing ↗
+        </a>
+      </div>
+      {latest.map((article) => (
+        <ArticleRow article={article} />
+      ))}
+      <a class="all-writing" href="/blog/">
+        Explore all {all.length} articles <span>→</span>
+      </a>
+    </section>
+    {topics.length > 0 && (
+      <section class="home-topics" aria-labelledby="topics-title">
+        <div class="section-heading">
+          <h2 id="topics-title">Follow a thread</h2>
+          <a class="small text-link" href="/topics/">
+            All topics ↗
+          </a>
+        </div>
+        <div class="topic-index">
+          {topics.map((topic) => (
+            <a href={`/topics/${topic.id}/`}>
+              {topic.name}
+              <sup>{topic.count}</sup>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

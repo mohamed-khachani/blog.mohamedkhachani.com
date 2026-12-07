@@ -1,0 +1,42 @@
+[
+  {
+    "id": "artificial-intelligence",
+    "name": "Artificial Intelligence",
+    "description": "Learning algorithms, neural networks, and intelligent systems."
+  },
+  {
+    "id": "software-engineering",
+    "name": "Software Engineering",
+    "description": "Practical ideas for building software that lasts."
+  },
+  {
+    "id": "distributed-systems",
+    "name": "Distributed Systems",
+    "description": "Coordination, consistency, and systems at scale."
+  },
+  {
+    "id": "mathematics",
+    "name": "Mathematics",
+    "description": "The structures and reasoning underneath the code."
+  },
+  {
+    "id": "electronics",
+    "name": "Electronics & Signals",
+    "description": "Circuits, embedded systems, and the physical world."
+  },
+  {
+    "id": "cybersecurity",
+    "name": "Cybersecurity",
+    "description": "Cryptography, trust, and secure systems."
+  },
+  {
+    "id": "data-science",
+    "name": "Data Science",
+    "description": "Measurement, statistics, and reproducible experiments."
+  },
+  {
+    "id": "research",
+    "name": "Research & Experiments",
+    "description": "Questions worth investigating and experiments worth sharing."
+  }
+]

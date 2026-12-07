@@ -1,0 +1,23 @@
+---
+import { pageTitle } from '../../lib/seo';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleList from '../../components/blog/ArticleList.astro';
+import { articles } from '../../lib/articles';
+const all = await articles();
+---
+
+<BaseLayout title={pageTitle('Articles')}>
+  <div class="shell page-content">
+    <header class="page-heading">
+      <div class="eyebrow">THE NOTEBOOK</div>
+      <h1>
+        All writing<span class="blue">.</span>
+      </h1>
+      <p>Ideas, explanations, and experiments across software and science.</p>
+      <a class="text-link small" href="/search/">
+        Search the full text of every article ↗
+      </a>
+    </header>
+    <ArticleList all={all} filters />
+  </div>
+</BaseLayout>

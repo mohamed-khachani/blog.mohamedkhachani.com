@@ -1,0 +1,12 @@
+---
+import Embed from './Embed.astro';
+interface Props {
+  embedUrl: string;
+  title: string;
+  height?: number;
+  fallbackUrl?: string;
+}
+const { embedUrl, ...rest } = Astro.props;
+---
+
+<Embed provider="googlemaps" src={embedUrl} {...rest} />

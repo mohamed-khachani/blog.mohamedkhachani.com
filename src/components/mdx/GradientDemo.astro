@@ -1,0 +1,84 @@
+<div class="interactive-demo" data-gradient-demo>
+  <p class="demo-title">Try a step of gradient descent</p>
+  <p>Minimize f(x) = x². Each step applies x ← x − η · 2x.</p>
+  <svg
+    viewBox="0 0 500 230"
+    role="img"
+    aria-label="A parabola and the current position of the optimization"
+  >
+    <path
+      d="M50 20 Q250 410 450 20"
+      fill="none"
+      stroke="var(--line)"
+      stroke-width="2"
+    />
+    <line x1="35" x2="465" y1="210" y2="210" stroke="var(--line)" />
+    <circle data-point cx="400" cy="103" r="6" fill="var(--accent)" />
+    <text
+      x="250"
+      y="228"
+      text-anchor="middle"
+      fill="var(--muted)"
+      font-size="11"
+    >
+      0
+    </text>
+  </svg>
+  <div class="demo-controls">
+    <label>
+      Learning rate η{' '}
+      <input
+        type="range"
+        min="0.02"
+        max="0.95"
+        step="0.01"
+        value="0.15"
+        aria-label="Learning rate"
+      />
+    </label>
+    <output data-rate>0.15</output>
+    <button class="button outline" data-step>
+      Take a step
+    </button>
+    <button data-reset>Reset</button>
+  </div>
+  <p data-result aria-live="polite">
+    x = 3.000 · loss = 9.000 · step 0
+  </p>
+</div>
+<script>
+  document
+    .querySelectorAll<HTMLElement>('[data-gradient-demo]')
+    .forEach((el) => {
+      let x = 3,
+        step = 0;
+      const range = el.querySelector<HTMLInputElement>('input')!;
+      const draw = () => {
+        el.querySelector('[data-point]')!.setAttribute(
+          'cx',
+          String(250 + x * 50),
+        );
+        el.querySelector('[data-point]')!.setAttribute(
+          'cy',
+          String(210 - x * x * 11.875),
+        );
+        el.querySelector('[data-result]')!.textContent =
+          `x = ${x.toFixed(3)} · loss = ${(x * x).toFixed(3)} · step ${step}`;
+      };
+      el.querySelector('[data-step]')!.addEventListener('click', () => {
+        x -= Number(range.value) * 2 * x;
+        step++;
+        draw();
+      });
+      el.querySelector('[data-reset]')!.addEventListener('click', () => {
+        x = 3;
+        step = 0;
+        draw();
+      });
+      range.addEventListener(
+        'input',
+        () => (el.querySelector('[data-rate]')!.textContent = range.value),
+      );
+      draw();
+    });
+</script>

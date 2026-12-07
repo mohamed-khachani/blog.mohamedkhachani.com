@@ -1,0 +1,24 @@
+---
+import LinkCard from './LinkCard.astro';
+interface Props {
+  repo: string;
+  kind: 'commit' | 'pull' | 'issue' | 'gist';
+  id: string;
+  title?: string;
+}
+const { repo, kind, id, title } = Astro.props;
+const path = { commit: 'commit', pull: 'pull', issue: 'issues', gist: '' }[
+  kind
+];
+const href =
+  kind === 'gist'
+    ? `https://gist.github.com/${repo.split('/')[0]}/${id}`
+    : `https://github.com/${repo}/${path}/${id}`;
+---
+
+<LinkCard
+  href={href}
+  title={title || `${repo} · ${kind} ${id}`}
+  description="Open the original reference on GitHub."
+  domain={kind === 'gist' ? 'gist.github.com' : 'github.com'}
+/>

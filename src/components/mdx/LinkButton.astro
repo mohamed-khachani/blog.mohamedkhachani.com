@@ -1,0 +1,31 @@
+---
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'outline' | 'minimal';
+  color?: 'blue' | 'neutral';
+  icon?: 'github' | 'download' | 'external';
+  download?: boolean | string;
+}
+const {
+  href,
+  variant = 'primary',
+  color = 'blue',
+  icon,
+  download,
+} = Astro.props;
+if (!/^(https?:\/\/|\/|#|mailto:)/.test(href))
+  throw new Error('Unsupported link protocol');
+const external = href.startsWith('http');
+---
+
+<a
+  href={href}
+  class:list={['button', variant, color]}
+  rel={external ? 'noopener noreferrer' : undefined}
+  download={download}
+>
+  {icon === 'github' && <span aria-hidden="true">⌘</span>}
+  <slot />
+  {(external || icon === 'external') && <span aria-hidden="true">↗</span>}
+  {(download || icon === 'download') && <span aria-hidden="true">↓</span>}
+</a>

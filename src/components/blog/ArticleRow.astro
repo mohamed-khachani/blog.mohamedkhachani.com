@@ -1,0 +1,65 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { minutes, dateLabel, articleUrl } from '../../lib/articles';
+import { topicName } from '../../config/topics';
+const {
+  article,
+  index,
+  compact = false,
+} = Astro.props as {
+  article: CollectionEntry<'blog'>;
+  index?: number;
+  compact?: boolean;
+};
+---
+
+<article
+  class:list={['article-row', { compact }]}
+  data-topic={article.data.topic}
+  data-tags={article.data.tags.join(' ')}
+  data-year={article.data.publishedAt.getUTCFullYear()}
+  data-title={`${article.data.title} ${article.data.description}`.toLowerCase()}
+>
+  {index !== undefined && (
+    <span class="row-index mono">{String(index + 1).padStart(2, '0')}</span>
+  )}
+  <div class="row-main">
+    <div class="eyebrow">
+      <a href={`/topics/${article.data.topic}/`}>
+        {topicName(article.data.topic)}
+      </a>
+      {article.data.draft && <span> · Draft</span>}
+    </div>
+    <h3>
+      <a href={articleUrl(article.id)}>
+        {article.data.title}
+        <span aria-hidden="true"> ↗</span>
+      </a>
+    </h3>
+    {!compact && <p>{article.data.description}</p>}
+    <div class="article-meta">
+      <time datetime={article.data.publishedAt.toISOString()}>
+        {dateLabel(article.data.publishedAt)}
+      </time>
+      <span>·</span>
+      <span>{minutes(article.id)} min read</span>
+    </div>
+  </div>
+  {article.data.cover && !compact && (
+    <img
+      class="row-cover"
+      src={article.data.cover}
+      alt={article.data.coverAlt || ''}
+      width="120"
+      height="80"
+      loading="lazy"
+    />
+  )}
+  <a
+    class="row-arrow"
+    href={articleUrl(article.id)}
+    aria-label={`Read ${article.data.title}`}
+  >
+    ↗
+  </a>
+</article>

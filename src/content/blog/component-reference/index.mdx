@@ -1,0 +1,117 @@
+---
+{
+  "title": "The technical writing component reference",
+  "description": "A living draft demonstrating every reusable component and authoring capability.",
+  "topic": "research",
+  "tags": [
+    "reference"
+  ],
+  "publishedAt": "2026-12-06",
+  "draft": true,
+  "featured": false,
+  "difficulty": "intermediate"
+}
+---
+
+
+import architecture from './assets/architecture.svg';
+
+This is a development-only reference. It is excluded from production pages, search, feeds, and sitemaps.
+
+## Technical callouts
+
+<Note title="Context">A note adds context without interrupting the argument.</Note>
+<Tip>A useful shortcut with an explicit scope.</Tip>
+<Warning>Be aware of the cost of this operation.</Warning>
+<Important>The following assumption is necessary.</Important>
+<Definition title="Idempotence" id="idempotence">Applying an operation twice has the same effect as applying it once.</Definition>
+
+## Academic writing
+
+<Theorem title="An example statement" number={1} id="example-theorem">For every real $x$, $x^2\geq 0$.</Theorem>
+<Proof>Squaring preserves non-negativity for positive and negative inputs. </Proof>
+<Lemma number={1}>A supporting statement can be referenced by a stable identifier.</Lemma>
+<Algorithm title="A careful experiment" number={1}>Define a question. Control the inputs. Record observations. Revisit the question.</Algorithm>
+<Details title="Supplementary derivation">For $f(x)=x^2$, the derivative is $2x$.</Details>
+
+## Code and terminals
+
+```python title="example.py" numbers {2} expand
+for step in range(10):
+    print(step ** 2)
+```
+
+<CodeTabs><CodeTab label="Python">
+
+```python
+print("Hello, notebook")
+```
+
+</CodeTab><CodeTab label="Rust">
+
+```rust
+fn main() { println!("Hello, notebook"); }
+```
+
+</CodeTab></CodeTabs>
+
+<Terminal title="Local development">
+<span className="prompt">$ npm run dev</span><br/>
+<span className="success">Local development server ready.</span><br/>
+<span className="error">Example error output; no command is executed.</span>
+</Terminal>
+
+## Mathematics
+
+Inline: $\mathbb{E}[X]=\int x p(x)\,dx$.
+
+$$
+A=\begin{bmatrix}1&2\\3&4\end{bmatrix},\qquad
+\nabla_\theta L=\frac{1}{m}\sum_{i=1}^{m}\nabla_\theta L_i.
+$$
+
+## Figures and galleries
+
+<Figure src={architecture} alt="Observe, hypothesize, experiment pipeline" caption="A local SVG imported through Astro." zoom numbered />
+<FigureGrid><Figure src={architecture} alt="Experiment pipeline, first view" caption="First view"/><Figure src={architecture} alt="Experiment pipeline, second view" caption="Second view"/></FigureGrid>
+
+## Links and source references
+
+<ButtonGroup><LinkButton href="https://github.com/withastro/astro" icon="github">View source</LinkButton><LinkButton href="/documents/fieldnotes-sample.pdf" variant="outline" download>Download the sample</LinkButton><LinkButton href="/about/" variant="minimal">About</LinkButton></ButtonGroup>
+<LinkCard href="https://docs.astro.build/" title="Astro documentation" description="The framework reference." />
+<GitHubGist user="octocat" id="9257657" title="A static Gist preview" code={'print("Gist previews can be supplied locally")'} lang="python" />
+<GitHubRepo repo="withastro/astro" />
+<GitHubRef repo="withastro/astro" kind="issue" id="1" title="An issue reference" />
+<GitHubRef repo="withastro/astro" kind="pull" id="1" title="A pull request reference" />
+<GitHubRef repo="withastro/astro" kind="commit" id="f11a768bf790aff1ea099b579b4321631e7827dd" title="Astro source at a pinned commit" />
+<GitHubRef repo="octocat/example" kind="gist" id="9257657" title="An original Gist reference" />
+<GitHubFile repo="withastro/astro" path="README.md" ref="f11a768bf790aff1ea099b579b4321631e7827dd" lang="markdown" startLine={1} endLine={20} />
+
+## PDFs and embeds
+
+<PDFViewer src="/documents/fieldnotes-sample.pdf" title="Fieldnotes sample document" height={500}/>
+<GoogleMap embedUrl="https://www.google.com/maps?q=Madrid&amp;output=embed" title="Map embed interface example" height={350} fallbackUrl="https://maps.google.com/" />
+<Embed provider="youtube" src="https://www.youtube-nocookie.com/embed/aircAruvnKk" title="Neural networks explained" />
+<Embed provider="vimeo" src="https://player.vimeo.com/video/76979871" title="Vimeo example" />
+<Embed provider="codepen" src="https://codepen.io/chriscoyier/embed/gfdDu" title="CodePen example" />
+<Embed provider="observable" src="https://observablehq.com/embed/@d3/bar-chart" title="Observable chart" />
+<Embed provider="huggingface" src="https://black-forest-labs-flux-1-schnell.hf.space/" title="Hugging Face Space" />
+
+## Tables, charts, and diagrams
+
+<BenchmarkTable title="Synthetic benchmark" columns={['Method','Latency (ms)']} rows={[["A",12],["B",9]]} best="min" synthetic />
+<Chart title="Training loss (synthetic)" data={[{x:0,y:4},{x:1,y:2},{x:2,y:1}]} />
+<Chart title="Scatter example" type="scatter" data={[{x:0,y:2},{x:1,y:3},{x:2,y:1}]} />
+<Chart title="Bar example" type="bar" data={[{x:0,y:2},{x:1,y:3},{x:2,y:1}]} />
+<Chart title="Histogram example" type="histogram" xLabel="Bin center" yLabel="Count" data={[{x:0,y:2},{x:1,y:3},{x:2,y:1}]} />
+<Mermaid code={'flowchart LR\n A[Question] --> B[Experiment]\n B --> C[Observation]'} title="An experiment loop" />
+
+## Interactive examples
+
+<GradientDemo />
+<SignalDemo />
+
+## Citations
+
+A reference with a BibTeX entry.<Cite id="example" /> A repeated citation.<Cite id="example" />
+<References items={[{id:'example',title:'Astro documentation',authors:['Astro contributors'],url:'https://docs.astro.build/',bibtex:'@misc{astro, title={Astro documentation}, url={https://docs.astro.build/}}'}]} />

@@ -1,0 +1,41 @@
+<div class="interactive-demo" data-signal-demo>
+  <p class="demo-title">Build a signal from harmonics</p>
+  <p>Sum the odd harmonics of a sine wave to approximate a square wave.</p>
+  <svg
+    viewBox="0 0 500 190"
+    role="img"
+    aria-label="A waveform formed from odd sine harmonics"
+  >
+    <line x1="0" x2="500" y1="95" y2="95" stroke="var(--line)" />
+    <polyline data-wave fill="none" stroke="var(--accent)" stroke-width="2" />
+  </svg>
+  <label>
+    Odd harmonics{' '}
+    <input
+      type="range"
+      min="1"
+      max="12"
+      value="1"
+      aria-label="Number of odd harmonics"
+    />
+  </label>{' '}
+  <output aria-live="polite">1</output>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-signal-demo]').forEach((el) => {
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    const draw = () => {
+      const n = Number(input.value);
+      const pts = Array.from({ length: 501 }, (_, i) => {
+        let y = 0;
+        for (let k = 0; k < n; k++)
+          y += Math.sin((i / 500) * Math.PI * 4 * (2 * k + 1)) / (2 * k + 1);
+        return `${i},${95 - y * 52}`;
+      }).join(' ');
+      el.querySelector('[data-wave]')!.setAttribute('points', pts);
+      el.querySelector('output')!.textContent = String(n);
+    };
+    input.addEventListener('input', draw);
+    draw();
+  });
+</script>

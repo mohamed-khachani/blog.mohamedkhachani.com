@@ -1,0 +1,126 @@
+---
+interface Props {
+  src: string;
+  title: string;
+  height?: number;
+}
+const { src, title, height = 650 } = Astro.props;
+---
+
+<div class="embed pdf-viewer" data-pdf={src} style={`--pdf-height:${height}px`}>
+  <div class="pdf-toolbar">
+    <strong>{title}</strong>
+    <button data-pdf-prev aria-label="Previous PDF page">
+      ←
+    </button>
+    <output data-pdf-page aria-live="polite">
+      Not loaded
+    </output>
+    <button data-pdf-next aria-label="Next PDF page">
+      →
+    </button>
+    <button data-pdf-out aria-label="Zoom out">
+      −
+    </button>
+    <button data-pdf-in aria-label="Zoom in">
+      +
+    </button>
+    <button data-pdf-full>Fullscreen</button>
+    <a href={src} download>
+      Download ↓
+    </a>
+  </div>
+  <div class="pdf-stage" style={`max-height:${height}px`}>
+    <div class="pdf-placeholder">
+      <button class="button outline" data-pdf-load>
+        Load PDF
+      </button>
+      <p class="small muted">PDF rendering starts on request.</p>
+    </div>
+  </div>
+  <div class="embed-footer">
+    <span>{title}</span>
+    <a href={src}>Open original PDF ↗</a>
+  </div>
+</div>
+<script>
+  import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+  document.querySelectorAll<HTMLElement>('[data-pdf]').forEach((el) => {
+    el.querySelector('[data-pdf-load]')?.addEventListener(
+      'click',
+      async () => {
+        const status = el.querySelector<HTMLOutputElement>('[data-pdf-page]')!;
+        try {
+          status.value = 'Loading…';
+          const pdfjs = await import('pdfjs-dist');
+          pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+          const pdf = await pdfjs.getDocument({ url: el.dataset.pdf! }).promise;
+          let page = 1,
+            scale = 1.2;
+          let task:
+            | ReturnType<Awaited<ReturnType<typeof pdf.getPage>>['render']>
+            | undefined;
+          const stage = el.querySelector<HTMLElement>('.pdf-stage')!;
+          stage.replaceChildren();
+          const canvas = document.createElement('canvas');
+          canvas.setAttribute('role', 'img');
+          stage.append(canvas);
+          async function render() {
+            if (task) {
+              task.cancel();
+              try {
+                await task.promise;
+              } catch {}
+            }
+            const p = await pdf.getPage(page);
+            const viewport = p.getViewport({ scale });
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            canvas.setAttribute(
+              'aria-label',
+              `PDF page ${page} of ${pdf.numPages}. Open the original PDF for selectable, accessible text.`,
+            );
+            task = p.render({
+              canvas,
+              canvasContext: canvas.getContext('2d')!,
+              viewport,
+            });
+            try {
+              await task.promise;
+            } catch {}
+            status.value = `${page} / ${pdf.numPages}`;
+            el.querySelector<HTMLButtonElement>('[data-pdf-prev]')!.disabled =
+              page === 1;
+            el.querySelector<HTMLButtonElement>('[data-pdf-next]')!.disabled =
+              page === pdf.numPages;
+          }
+          el.querySelector('[data-pdf-prev]')!.addEventListener('click', () => {
+            page = Math.max(1, page - 1);
+            void render();
+          });
+          el.querySelector('[data-pdf-next]')!.addEventListener('click', () => {
+            page = Math.min(pdf.numPages, page + 1);
+            void render();
+          });
+          el.querySelector('[data-pdf-in]')!.addEventListener('click', () => {
+            scale = Math.min(3, scale + 0.2);
+            void render();
+          });
+          el.querySelector('[data-pdf-out]')!.addEventListener('click', () => {
+            scale = Math.max(0.5, scale - 0.2);
+            void render();
+          });
+          el.querySelector('[data-pdf-full]')!.addEventListener('click', () => {
+            void el.requestFullscreen?.();
+          });
+          await render();
+        } catch {
+          status.value = 'Preview unavailable';
+          el.querySelector('.pdf-stage')!.textContent =
+            'Use the original PDF link below to read this document.';
+        }
+      },
+      { once: true },
+    );
+  });
+</script>

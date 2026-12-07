@@ -1,0 +1,46 @@
+---
+interface Reference {
+  id: string;
+  title: string;
+  authors?: string[];
+  year?: number;
+  url?: string;
+  doi?: string;
+  arxiv?: string;
+  bibtex?: string;
+}
+interface Props {
+  items: Reference[];
+}
+const { items } = Astro.props;
+---
+
+<section class="references" aria-label="References">
+  <h2 id="references">References</h2>
+  <ol>
+    {items.map((item) => (
+      <li id={`ref-${item.id}`}>
+        <a
+          href={
+            item.url ||
+            (item.doi
+              ? `https://doi.org/${item.doi}`
+              : item.arxiv
+                ? `https://arxiv.org/abs/${item.arxiv}`
+                : '#references')
+          }
+        >
+          {item.title}
+        </a>
+        <small>
+          {item.authors?.join(', ')}
+          {item.year && ` · ${item.year}`}
+        </small>
+        <span data-reference-backlinks={item.id}></span>
+        {item.bibtex && (
+          <button data-copy-text={item.bibtex}>Copy BibTeX</button>
+        )}
+      </li>
+    ))}
+  </ol>
+</section>

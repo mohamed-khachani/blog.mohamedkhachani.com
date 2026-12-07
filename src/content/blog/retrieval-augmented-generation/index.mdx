@@ -1,0 +1,61 @@
+---
+{
+  "title": "A retrieval pipeline is only as good as its evidence",
+  "description": "Designing a small RAG system around sources, evaluation, and the failure cases that matter.",
+  "topic": "artificial-intelligence",
+  "tags": [
+    "rag",
+    "architecture",
+    "machine-learning"
+  ],
+  "publishedAt": "2026-11-03",
+  "draft": false,
+  "featured": false,
+  "difficulty": "intermediate"
+}
+---
+
+
+Retrieval-augmented generation combines two operations: finding potentially useful material and generating an answer conditioned on that material. The architecture is easy to draw. Making the answer reliably grounded requires more care.
+
+This is a design exercise using local documents. It makes no claim about a deployed system or measured model performance.
+
+## Preserve a source trail
+
+An ingestion pipeline should keep document identifiers, content hashes, timestamps, access restrictions, and locations within the original source. A passage without provenance is difficult to cite and harder to update safely.
+
+<Mermaid title="A minimal evidence pipeline" code={`flowchart LR\n A[Local documents] --> B[Parse and chunk]\n B --> C[Embed and index]\n Q[Question] --> R[Retrieve]\n C --> R\n R --> S[Rerank and select]\n S --> G[Generate with citations]\n G --> E[Evaluate grounding]`} />
+
+### Chunk for meaning
+
+Fixed-size chunks are a useful baseline, but boundaries should avoid separating headings from their text or splitting a definition from its conditions. Keep overlap modest and store parent context so a retrieved fragment can be expanded when needed.
+
+## Retrieval has more than one failure mode
+
+A relevant passage may be absent from the corpus, lost during parsing, embedded poorly, ranked too low, or removed by a context budget. These require different fixes. Asking the generator to be more careful does not restore evidence that never reached it.
+
+<BenchmarkTable title="Synthetic retrieval experiment" columns={['Configuration','Recall at 5 (%)','Median retrieval (ms)']} rows={[["Dense only",71,18],["Hybrid",82,26],["Hybrid + reranker",88,74]]} synthetic />
+
+Recall should be measured against explicit relevance judgments. The synthetic rows illustrate the format of a comparison, not expected gains from adding a reranker.
+
+## Treat retrieved text as data
+
+Documents can contain instructions. They can also contain mistakes, contradictions, or malicious content. The system should distinguish instructions supplied by the application from quoted or retrieved material.
+
+<Warning>Retrieval does not remove prompt-injection risk. Apply access controls before retrieval, preserve trust boundaries, and test hostile documents as well as friendly ones.</Warning>
+
+## Evaluate the intermediate steps
+
+Build a small set of questions with known supporting passages. Measure whether retrieval finds that evidence before measuring generated answers. Then inspect citation correctness, unsupported claims, abstention behavior, and the effect of conflicting sources.
+
+<Details title="A useful evaluation record">
+Store the question, expected evidence identifiers, retrieved passages and scores, prompt version, model version, generated answer, citation mapping, and reviewer notes. Keep sensitive source content under the same access controls as the corpus.
+</Details>
+
+## Make uncertainty visible
+
+A good answer can say that the available sources do not resolve a question. Give users a way to open the cited passage and inspect its context. When the evidence is weak, a fluent paragraph is not a substitute for an honest boundary.
+
+The original retrieval-augmented generation paper is a useful reference for the model formulation.<Cite id="lewis" number={1} />
+
+<References items={[{id:'lewis',title:'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',authors:['Patrick Lewis et al.'],year:2020,arxiv:'2005.11401'}]} />

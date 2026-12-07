@@ -1,0 +1,17 @@
+---
+import { pageTitle } from '../lib/seo';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={pageTitle('Search')} noindex>
+  <div class="shell page-content">
+    <header class="page-heading">
+      <div class="eyebrow">CONNECT THE DOTS</div>
+      <h1>
+        Search the notebook<span class="blue">.</span>
+      </h1>
+      <p>Find an idea, a line of code, or a new direction.</p>
+    </header>
+    <div id="page-search"></div>
+  </div>
+</BaseLayout>

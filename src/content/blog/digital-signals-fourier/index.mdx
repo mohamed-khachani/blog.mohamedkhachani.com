@@ -1,0 +1,90 @@
+---
+{
+  "title": "Finding the frequencies hidden in a signal",
+  "description": "From a simple sine wave to the Fourier transform: a hands-on exploration of signals, sampling, and frequency.",
+  "topic": "electronics",
+  "tags": [
+    "signals",
+    "mathematics",
+    "python"
+  ],
+  "publishedAt": "2026-12-02",
+  "draft": false,
+  "featured": true,
+  "difficulty": "intermediate"
+}
+---
+
+
+A waveform is one way of looking at a signal. A spectrum is another. They describe the same information using different coordinates, and each makes some questions easier to ask.
+
+If a microphone records a steady tone, the time-domain signal keeps oscillating. Its spectrum tells a shorter story: most of the energy is concentrated near a particular frequency.
+
+## Build a wave from simpler waves
+
+A sine wave has an amplitude, frequency, and phase. Adding several sine waves can produce a shape that no longer looks sinusoidal. A square wave, for example, can be approximated by a sum of odd harmonics:
+
+$$
+s_N(t)=\frac{4}{\pi}\sum_{k=0}^{N-1}\frac{\sin((2k+1)\omega_0t)}{2k+1}.
+$$
+
+Increase the harmonic count below. Notice that the shape becomes squarer, while small oscillations remain near each jump.
+
+<SignalDemo />
+
+### Why the overshoot remains
+
+Adding more harmonics narrows the region around a discontinuity, but does not remove the limiting overshoot. This is the Gibbs phenomenon. It is a reminder that approximation error has structure: a better overall approximation can still have conspicuous local behavior.
+
+## Sample without inventing frequencies
+
+An analog signal is continuous in time. A digital recording measures it at discrete times, separated by the sampling interval $T_s$. The sampling rate is $f_s=1/T_s$.
+
+Two continuous sinusoids can produce the same discrete samples. If the sampling rate is too low, a high frequency can masquerade as a lower frequency. This is aliasing.
+
+<Important>The familiar condition $f_s>2f_{max}$ assumes a band-limited signal. Real acquisition systems use an analog anti-aliasing filter before sampling.</Important>
+
+A sampling theorem is not a promise that a cheap microphone or an arbitrary sensor preserves every detail. Filter response, timing jitter, quantization, and noise all affect the recording.
+
+## Compute a discrete spectrum
+
+For a finite sequence of $N$ samples, the discrete Fourier transform is
+
+$$
+X_k=\sum_{n=0}^{N-1}x_n e^{-2\pi i kn/N}.
+$$
+
+A fast Fourier transform is an efficient algorithm for computing this transform. It is not a different mathematical representation.
+
+```python title="spectrum.py" numbers
+import numpy as np
+
+sample_rate = 8_000
+n = np.arange(sample_rate)
+signal = np.sin(2 * np.pi * 440 * n / sample_rate)
+window = np.hanning(len(signal))
+spectrum = np.fft.rfft(signal * window)
+frequencies = np.fft.rfftfreq(len(signal), 1 / sample_rate)
+peak = frequencies[np.argmax(np.abs(spectrum))]
+print(f"Peak: {peak:.1f} Hz")
+```
+
+The Hann window reduces spectral leakage caused by the abrupt boundary of a finite recording. It also changes amplitudes and broadens peaks. If amplitude accuracy matters, account for the window's coherent gain.
+
+## Resolution is a measurement decision
+
+The spacing between DFT bins is $f_s/N$. A longer observation interval gives finer bin spacing. Zero padding interpolates the displayed spectrum but does not add information to the observation.
+
+<Details title="A useful distinction">
+Bin spacing describes the grid on which the DFT is evaluated. Resolving two nearby tones also depends on the window and signal-to-noise ratio. A dense grid alone does not guarantee that two peaks can be distinguished.
+</Details>
+
+## Read spectra with context
+
+Before interpreting a peak, record the sampling rate, observation duration, window, amplitude normalization, and units. A spectrum without these details is difficult to compare with another experiment.
+
+A useful first exercise is to synthesize a tone at a known frequency, pass it through the same analysis pipeline, and check what the plot reports. Controlled inputs reveal assumptions that a busy real-world recording can hide.
+
+For further reading, see Smith’s practical treatment of digital signal processing.<Cite id="dspguide" number={1} />
+
+<References items={[{id:'dspguide',title:'The Scientist and Engineer’s Guide to Digital Signal Processing',authors:['Steven W. Smith'],year:1997,url:'https://www.dspguide.com/'}]} />

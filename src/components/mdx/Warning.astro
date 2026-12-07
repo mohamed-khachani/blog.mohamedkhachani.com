@@ -1,0 +1,12 @@
+---
+import Callout from './Callout.astro';
+interface Props {
+  title?: string;
+  id?: string;
+  number?: string | number;
+}
+---
+
+<Callout kind="Warning" {...Astro.props}>
+  <slot />
+</Callout>

@@ -1,0 +1,18 @@
+---
+import LinkCard from './LinkCard.astro';
+interface Props {
+  repo: string;
+  description?: string;
+}
+const { repo, description = 'Source code and project documentation.' } =
+  Astro.props;
+if (!/^[\w.-]+\/[\w.-]+$/.test(repo))
+  throw new Error('Invalid GitHub repository');
+---
+
+<LinkCard
+  href={`https://github.com/${repo}`}
+  title={repo}
+  description={description}
+  domain="github.com"
+/>

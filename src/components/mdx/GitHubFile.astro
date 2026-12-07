@@ -1,0 +1,58 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { Code } from 'astro:components';
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+interface Props {
+  repo: string;
+  path: string;
+  ref: string;
+  startLine?: number;
+  endLine?: number;
+  code?: string;
+  lang?: ComponentProps<typeof Code>['lang'];
+}
+const {
+  repo,
+  path,
+  ref,
+  startLine = 1,
+  endLine,
+  code,
+  lang = 'text',
+} = Astro.props;
+if (
+  !/^[\w.-]+\/[\w.-]+$/.test(repo) ||
+  !path ||
+  path.split('/').includes('..') ||
+  !/^([a-f0-9]{40}|[a-f0-9]{64})$/.test(ref)
+)
+  throw new Error(
+    'GitHubFile requires a safe path and immutable full commit hash',
+  );
+const key = createHash('sha256').update(`${repo}/${ref}/${path}`).digest('hex');
+let source = code;
+try {
+  source ??= await readFile(`.cache/github/${key}.txt`, 'utf8');
+} catch {}
+const excerpt = source
+  ?.split('\n')
+  .slice(startLine - 1, endLine)
+  .join('\n');
+---
+
+<div class="github-file">
+  <a
+    class="small"
+    href={`https://github.com/${repo}/blob/${ref}/${path}#L${startLine}`}
+  >
+    {repo} / {path} ↗
+  </a>
+  {excerpt ? (
+    <Code code={excerpt} lang={lang} />
+  ) : (
+    <p class="muted small">
+      Source preview unavailable offline. Follow the link to read the original.
+    </p>
+  )}
+</div>

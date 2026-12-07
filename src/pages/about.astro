@@ -1,0 +1,73 @@
+---
+import { pageTitle } from '../lib/seo';
+import '../styles/article.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+const profiles = [
+  { label: 'GitHub', href: site.github },
+  { label: 'LinkedIn', href: site.linkedin },
+  { label: 'Email', href: site.email ? `mailto:${site.email}` : '' },
+  ...site.profiles,
+].filter((profile) => profile.href);
+---
+
+<BaseLayout title={pageTitle(`About ${site.author}`)}>
+  <div class="shell page-content about-page">
+    <header class="page-heading">
+      <div class="eyebrow">THE PERSON BEHIND THE NOTES</div>
+      <h1>
+        Hello, I’m {site.author.split(' ')[0]}
+        <span class="blue">.</span>
+      </h1>
+      <p class="about-lead">
+        Curious about the machinery.
+        <br />
+        Interested in the ideas.
+      </p>
+    </header>
+    <div class="prose">
+      <p>{site.biography}</p>
+      <h2>What you’ll find here</h2>
+      <p>
+        Technical explanations that start with a question. Small experiments
+        that make an abstract idea tangible. Notes on artificial intelligence,
+        software, mathematics, electronics, and the connections between them.
+      </p>
+      <p>
+        The example articles are educational demonstrations. Synthetic
+        measurements are labeled, and sources are linked so you can follow the
+        argument yourself.
+      </p>
+      <h2>A working notebook</h2>
+      <p>
+        Understanding comes from making things, testing assumptions, and writing
+        clearly enough to notice what you don’t yet understand. These pages are
+        part of that process.
+      </p>
+      <h2>Research interests</h2>
+      <ul>
+        {site.researchInterests.map((interest) => (
+          <li>{interest}</li>
+        ))}
+      </ul>
+      {site.background.length > 0 && (
+        <>
+          <h2>Background</h2>
+          {site.background.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </>
+      )}
+      <h2>Elsewhere</h2>
+      <p>
+        {profiles.map((profile) => (
+          <>
+            <a href={profile.href}>{profile.label} ↗</a>
+            {' · '}
+          </>
+        ))}
+        <a href="/rss.xml">RSS feed ↗</a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

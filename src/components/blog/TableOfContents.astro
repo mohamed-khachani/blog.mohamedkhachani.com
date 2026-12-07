@@ -1,0 +1,46 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { site } from '../../config/site';
+interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+const sections: { heading: MarkdownHeading; children: MarkdownHeading[] }[] =
+  [];
+for (const heading of headings) {
+  if (heading.depth === 2) sections.push({ heading, children: [] });
+  else if (heading.depth === 3 && sections.length)
+    sections.at(-1)!.children.push(heading);
+}
+---
+
+{sections.length > 0 && (
+  <aside class="toc" data-pagefind-ignore>
+    <details open>
+      <summary>ON THIS PAGE</summary>
+      <ol>
+        {sections.map(({ heading, children }) => (
+          <li>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+            {children.length > 0 && (
+              <ol>
+                {children.map((child) => (
+                  <li class="depth-3">
+                    <a href={`#${child.slug}`}>{child.text}</a>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        ))}
+      </ol>
+    </details>
+    <div class="toc-note">
+      A FIELDNOTE BY
+      <br />
+      {site.author.toUpperCase()}
+      <br />
+      <a href="/rss.xml">Follow the notebook ↗</a>
+    </div>
+  </aside>
+)}

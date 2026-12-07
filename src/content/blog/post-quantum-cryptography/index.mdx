@@ -1,0 +1,61 @@
+---
+{
+  "title": "What changes when cryptography meets a quantum computer?",
+  "description": "A conceptual guide to quantum threats, lattice problems, and the work of migrating cryptographic systems.",
+  "topic": "cybersecurity",
+  "tags": [
+    "cryptography",
+    "mathematics",
+    "security"
+  ],
+  "publishedAt": "2026-11-18",
+  "draft": false,
+  "featured": false,
+  "difficulty": "intermediate"
+}
+---
+
+
+Public-key cryptography relies on mathematical problems that are easy to set up and believed to be difficult to reverse. A sufficiently capable quantum computer would change the cost of solving some of those problems.
+
+This is a conceptual introduction, not deployment guidance. Cryptographic choices require current standards, maintained implementations, and a review of the entire protocol.
+
+## Two different quantum effects
+
+Shor's algorithm offers a route to efficiently solving integer factorization and discrete logarithms on an appropriate fault-tolerant quantum computer. These problems underpin widely used public-key systems.
+
+Grover's algorithm has a different effect: it gives a quadratic speedup for unstructured search. It does not mean that every cryptographic primitive is broken in the same way.
+
+<Note>A quantum algorithm describes a computational advantage under a model. It does not, by itself, establish that a machine of the required size and reliability is available.</Note>
+
+## A noisy linear equation
+
+One family of post-quantum constructions is based on lattice-related problems. A simplified learning-with-errors expression is
+
+$$
+b=A s+e\pmod q.
+$$
+
+If the error vector $e$ were absent, recovering $s$ could be a linear algebra problem. Carefully chosen noise changes the computational task. The security of a concrete scheme depends on precise distributions, dimensions, and reductions; the equation alone is not a construction.
+
+### Why noise is useful
+
+The error is small enough that legitimate operations can recover intended information, while an attacker faces a difficult inference problem. That tension is designed into the scheme. Arbitrary noise or arbitrary parameters do not produce a secure cryptosystem.
+
+## A KEM is not an encryption protocol
+
+A key encapsulation mechanism lets two parties establish a shared secret. A complete application still needs an authenticated protocol, a key derivation function, symmetric encryption, identity verification, and careful handling of failures.
+
+<Important>Do not implement a production cryptographic scheme from a short explanation. Use reviewed libraries and follow the applicable standards and protocol specifications.</Important>
+
+## Migration is an inventory problem
+
+Before replacing algorithms, identify where cryptography is used: certificates, device firmware, signed updates, stored archives, transport connections, and third-party dependencies. Long-lived data deserves particular attention because encrypted traffic can be collected now and attacked later.
+
+A migration plan should record data lifetime, algorithm dependencies, update mechanisms, interoperability constraints, and rollback behavior. Larger keys and messages can affect constrained devices and network protocols.
+
+## Follow the specifications
+
+The details belong in the normative documents. NIST's published standards and project resources are useful starting points for understanding standardized constructions and their scope.<Cite id="nist" number={1} />
+
+<References items={[{id:'nist',title:'Post-Quantum Cryptography project',authors:['National Institute of Standards and Technology'],url:'https://csrc.nist.gov/projects/post-quantum-cryptography'}]} />

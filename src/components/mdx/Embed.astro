@@ -1,0 +1,86 @@
+---
+interface Props {
+  provider:
+    | 'youtube'
+    | 'vimeo'
+    | 'codepen'
+    | 'observable'
+    | 'huggingface'
+    | 'googlemaps';
+  src: string;
+  title: string;
+  height?: number;
+  fallbackUrl?: string;
+}
+const { provider, src, title, height = 400, fallbackUrl } = Astro.props;
+const hosts: Record<string, string[]> = {
+  youtube: ['www.youtube-nocookie.com'],
+  vimeo: ['player.vimeo.com'],
+  codepen: ['codepen.io'],
+  observable: ['observablehq.com'],
+  huggingface: ['huggingface.co'],
+  googlemaps: ['www.google.com'],
+};
+const url = new URL(src);
+const paths: Record<string, RegExp> = {
+  youtube: /^\/embed\//,
+  vimeo: /^\/video\//,
+  codepen: /\/embed\//,
+  observable: /^\/embed\//,
+  huggingface: /^\/spaces\//,
+  googlemaps: /^\/maps(?:\/embed)?$/,
+};
+if (
+  url.protocol !== 'https:' ||
+  !(
+    hosts[provider]?.includes(url.hostname) ||
+    (provider === 'huggingface' && /^[a-z0-9-]+\.hf\.space$/.test(url.hostname))
+  ) ||
+  !(
+    paths[provider].test(url.pathname) ||
+    (provider === 'huggingface' &&
+      /^[a-z0-9-]+\.hf\.space$/.test(url.hostname) &&
+      url.pathname === '/')
+  )
+)
+  throw new Error('Unsupported embed URL');
+---
+
+<div class="embed" data-embed={src} data-title={title} data-height={height}>
+  <div class="embed-preview">
+    <strong>{title}</strong>
+    <p>Loading this content connects to {url.hostname}.</p>
+    <button class="button outline" data-load-embed>
+      Load {provider === 'googlemaps' ? 'map' : 'interactive content'} ↗
+    </button>
+  </div>
+  <div class="embed-footer">
+    <span>{provider}</span>
+    <a href={fallbackUrl || src} rel="noopener noreferrer">
+      Open original ↗
+    </a>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-embed]').forEach((el) => {
+    el.querySelector('[data-load-embed]')?.addEventListener(
+      'click',
+      () => {
+        const frame = document.createElement('iframe');
+        frame.src = el.dataset.embed!;
+        frame.title = el.dataset.title!;
+        frame.height = el.dataset.height!;
+        frame.loading = 'lazy';
+        frame.referrerPolicy = 'no-referrer';
+        frame.setAttribute(
+          'sandbox',
+          'allow-scripts allow-same-origin allow-presentation',
+        );
+        frame.allow = 'fullscreen';
+        frame.allowFullscreen = true;
+        el.querySelector('.embed-preview')?.replaceWith(frame);
+      },
+      { once: true },
+    );
+  });
+</script>

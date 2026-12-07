@@ -1,0 +1,21 @@
+---
+import { pageTitle } from '../lib/seo';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={pageTitle('Page not found')} noindex>
+  <div class="shell page-content">
+    <header class="page-heading">
+      <div class="eyebrow">ERROR / 404</div>
+      <h1>
+        An unexplored path<span class="blue">.</span>
+      </h1>
+      <p>
+        This page doesn’t exist. There are still plenty of ideas to explore.
+      </p>
+      <a class="button" href="/blog/">
+        Back to the writing →
+      </a>
+    </header>
+  </div>
+</BaseLayout>

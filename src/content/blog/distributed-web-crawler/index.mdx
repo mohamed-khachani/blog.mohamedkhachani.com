@@ -1,0 +1,70 @@
+---
+{
+  "title": "A small crawler, a distributed systems problem",
+  "description": "Queues, politeness, retries, and the surprisingly difficult business of visiting a URL exactly once.",
+  "topic": "distributed-systems",
+  "tags": [
+    "architecture",
+    "python",
+    "systems"
+  ],
+  "publishedAt": "2026-11-25",
+  "draft": false,
+  "featured": false,
+  "difficulty": "intermediate"
+}
+---
+
+
+A web crawler sounds like a loop: fetch a page, extract links, repeat. The loop becomes a system as soon as several workers share the work. Now a URL can be discovered twice, a worker can disappear, and one host can receive more traffic than intended.
+
+This article sketches an educational design. It is not a recommendation to crawl a website without permission or without respecting its published policies.
+
+## Separate discovery from execution
+
+Keep three responsibilities distinct: discovering URLs, deciding which URLs may be fetched next, and performing the fetch. The frontier stores pending work. A scheduler applies per-host limits before assigning a lease to a worker.
+
+<Mermaid title="Crawler work flow" code={`flowchart LR\n  A[Discovered URLs] --> B[Normalize and deduplicate]\n  B --> C[Host-aware frontier]\n  C --> D[Worker lease]\n  D --> E[Fetch and parse]\n  E --> A\n  E --> F[Content store]`} />
+
+### Normalize conservatively
+
+Removing fragments is usually reasonable because fragments are not sent in HTTP requests. Sorting arbitrary query parameters can be unsafe: some applications treat order as meaningful. Normalization is a policy decision, not a universal string operation.
+
+```python title="normalize.py"
+from urllib.parse import urlsplit, urlunsplit
+
+def normalize(url: str) -> str:
+    parts = urlsplit(url)
+    if parts.scheme not in {"http", "https"}:
+        raise ValueError("unsupported scheme")
+    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(),
+                       parts.path or "/", parts.query, ""))
+```
+
+For a real implementation, restrict destinations and validate resolved addresses to avoid fetching private or otherwise disallowed network resources. Redirects require the same checks as initial URLs.
+
+## Leases make failure recoverable
+
+Removing an item from a queue before fetching it can lose work when a worker crashes. A lease marks the item in progress until a deadline. The worker acknowledges completion; an expired lease becomes eligible for retry.
+
+<Definition title="At-least-once delivery">
+Work may be delivered more than once, but acknowledged completion prevents ordinary redelivery. Consumers must tolerate duplicates.
+</Definition>
+
+A lease does not make the entire operation exactly once. A worker can store a document and crash before acknowledging its message. Another worker then repeats the fetch. Use idempotent writes and explicit version keys to make repetition harmless where possible.
+
+## Politeness is global state
+
+A delay inside each worker is insufficient when many workers visit the same host. The scheduler needs a shared notion of the next eligible fetch time for each origin. A token bucket or serialized host queue can enforce that policy.
+
+Track robots directives, identify the crawler, honor server backoff signals, and stop on persistent errors. Define a finite crawl budget so link traps cannot consume unbounded work.
+
+## Measure the queue, not just throughput
+
+Useful signals include oldest pending age, lease expiration rate, requests per host, retry counts, fetch latency, and discovery-to-fetch delay. A high pages-per-second number can hide starvation of slower hosts.
+
+<Warning>Retry storms are positive feedback loops. Exponential backoff, jitter, bounded attempts, and per-host circuit breakers keep a struggling server from receiving even more traffic.</Warning>
+
+## Start smaller than the diagram
+
+Build a single-process crawler with the same frontier interface before distributing it. Inject worker failures in tests. Verify that repeated acknowledgments and duplicate documents behave predictably. Distribution should increase capacity without changing the meaning of completion.

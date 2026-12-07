@@ -1,0 +1,82 @@
+---
+{
+  "title": "Before you trust a benchmark, question the experiment",
+  "description": "A reproducible approach to comparing Python, Rust, and Go\u2014without confusing a stopwatch with an explanation.",
+  "topic": "software-engineering",
+  "tags": [
+    "benchmarks",
+    "python",
+    "rust",
+    "go"
+  ],
+  "publishedAt": "2026-11-10",
+  "draft": false,
+  "featured": false,
+  "difficulty": "intermediate"
+}
+---
+
+
+A benchmark produces a number. An experiment explains what that number means. The difference is the collection of assumptions around the timer: inputs, compiler flags, warm-up, hardware, allocation, and the work being measured.
+
+The data in this article are synthetic. They demonstrate how to present results; they do not establish a performance ranking between languages.
+
+## Define the unit of work
+
+Suppose we compare implementations that sum a list of integers. Are we measuring parsing, allocation, arithmetic, or the whole program? A Python implementation calling a compiled array library is a different experiment from a Python loop over boxed integers.
+
+Write down the contract first. Use the same input distribution and define correctness independently of timing.
+
+<CodeTabs><CodeTab label="Python">
+
+```python title="sum.py"
+def sum_values(values):
+    total = 0
+    for value in values:
+        total += value
+    return total
+```
+
+</CodeTab><CodeTab label="Rust">
+
+```rust title="sum.rs"
+fn sum_values(values: &[i64]) -> i64 {
+    values.iter().copied().sum()
+}
+```
+
+</CodeTab><CodeTab label="Go">
+
+```go title="sum.go"
+func sumValues(values []int64) int64 {
+    var total int64
+    for _, value := range values {
+        total += value
+    }
+    return total
+}
+```
+
+</CodeTab></CodeTabs>
+
+These snippets are not semantically identical for every possible input: Python integers can grow, whereas fixed-width arithmetic has bounded range. Restrict the input so overflow is impossible, or explicitly make overflow behavior part of the task.
+
+## Separate setup from measurement
+
+Generate input before starting the timer. Verify the answer after stopping it. Decide whether process startup belongs in the measurement: for a short-lived command-line tool it may matter; for a long-running service it may not.
+
+<Tip>Report versions, compiler options, CPU model, operating system, input size, repetition count, and the exact code revision alongside results.</Tip>
+
+## Show the distribution
+
+Run multiple trials. Report a robust central statistic and variation. A single best time can be useful for diagnosing system interference but is a poor description of expected user experience.
+
+<BenchmarkTable title="Illustrative report format" columns={['Implementation','Median (ms)','p95 (ms)','Peak memory (MiB)']} rows={[["Python loop",42.8,46.1,38],["Rust release",3.2,3.8,12],["Go optimized",4.1,4.7,16]]} synthetic />
+
+The rows above are intentionally invented. A real report should include raw samples, a reproduction command, and enough environmental detail to explain the scope of the comparison.
+
+## Explain a difference before generalizing
+
+If one implementation is faster, profile it. The explanation might be allocation, cache locality, vectorization, garbage collection, or a library routine. A language name is rarely a complete causal explanation.
+
+For a real application, evaluate maintenance cost and correctness alongside speed. A microbenchmark can answer a narrow question well. Trouble begins when the conclusion becomes broader than the experiment.

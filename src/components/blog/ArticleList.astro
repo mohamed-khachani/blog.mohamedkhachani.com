@@ -1,0 +1,87 @@
+---
+import ArticleRow from './ArticleRow.astro';
+import { populatedTopics } from '../../lib/topics';
+import { ARTICLE_PAGE_SIZE } from '../../lib/pagination';
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  all: CollectionEntry<'blog'>[];
+  filters?: boolean;
+  group?: string;
+}
+const { all, filters = false, group = 'all' } = Astro.props;
+const topics = populatedTopics(all);
+const tags = [...new Set(all.flatMap((a) => a.data.tags))].sort();
+const years = [...new Set(all.map((a) => a.data.publishedAt.getUTCFullYear()))];
+---
+
+<section
+  class="article-browser"
+  data-article-browser
+  data-group={group}
+  data-total={all.length}
+>
+  <h2 class="sr-only">Articles</h2>
+  {filters && (
+    <form class="filter-bar" id="article-filters" role="search">
+      <label class="filter-query">
+        <span class="sr-only">Filter article titles</span>
+        <input type="search" name="q" placeholder="Find an article…" />
+      </label>
+      <label>
+        <span class="sr-only">Topic</span>
+        <select name="topic">
+          <option value="">All topics</option>
+          {topics.map((t) => (
+            <option value={t.id}>{t.name}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span class="sr-only">Tag</span>
+        <select name="tag">
+          <option value="">All tags</option>
+          {tags.map((tag) => (
+            <option>{tag}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span class="sr-only">Year</span>
+        <select name="year">
+          <option value="">All years</option>
+          {years.map((year) => (
+            <option>{year}</option>
+          ))}
+        </select>
+      </label>
+      <button type="reset">Reset</button>
+    </form>
+  )}
+  <div id="article-list">
+    {all.slice(0, ARTICLE_PAGE_SIZE).map((article) => (
+      <ArticleRow article={article} />
+    ))}
+  </div>
+  <div class="list-bottom">
+    <p id="filter-status" class="muted small" role="status">
+      Showing {Math.min(all.length, ARTICLE_PAGE_SIZE)} of {all.length} articles
+    </p>
+    <button
+      class="load-more"
+      data-load-more
+      aria-controls="article-list"
+      hidden={all.length <= ARTICLE_PAGE_SIZE}
+    >
+      Load more articles <span aria-hidden="true">↓</span>
+    </button>
+  </div>
+  <noscript>
+    {all.length > ARTICLE_PAGE_SIZE && (
+      <p class="small muted">
+        The latest ten articles are shown.{' '}
+        <a href="/archive/">Browse the complete archive</a> for every article.
+      </p>
+    )}
+  </noscript>
+</section>
+<script src="../../scripts/article-list.ts" />

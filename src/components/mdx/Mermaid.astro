@@ -1,0 +1,50 @@
+---
+interface Props {
+  code: string;
+  title?: string;
+}
+const { code, title = 'Technical diagram' } = Astro.props;
+---
+
+<figure class="diagram" aria-label={title} data-mermaid>
+  <pre>{code}</pre>
+  <figcaption>{title}</figcaption>
+</figure>
+<script>
+  const els = document.querySelectorAll<HTMLElement>('[data-mermaid]');
+  const observer = new IntersectionObserver(
+    async (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        const target = entry.target as HTMLElement;
+        const code = target.querySelector('pre')?.textContent || '';
+        try {
+          const { default: mermaid } = await import('mermaid');
+          mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: 'strict',
+            theme:
+              document.documentElement.dataset.theme === 'dark'
+                ? 'dark'
+                : 'neutral',
+          });
+          const { svg } = await mermaid.render(
+            `diagram-${crypto.randomUUID()}`,
+            code,
+          );
+          const container = document.createElement('div');
+          container.innerHTML = svg;
+          target.querySelector('pre')?.replaceWith(container);
+        } catch {
+          target.insertAdjacentText(
+            'beforeend',
+            ' Diagram source shown; rendering unavailable.',
+          );
+        }
+      }
+    },
+    { rootMargin: '150px' },
+  );
+  els.forEach((el) => observer.observe(el));
+</script>

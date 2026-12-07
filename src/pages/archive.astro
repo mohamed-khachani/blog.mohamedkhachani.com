@@ -1,0 +1,55 @@
+---
+import { pageTitle } from '../lib/seo';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { articles, dateLabel, articleUrl } from '../lib/articles';
+const all = await articles();
+const years = [...new Set(all.map((a) => a.data.publishedAt.getUTCFullYear()))];
+---
+
+<BaseLayout title={pageTitle('Archive')}>
+  <div class="shell page-content">
+    <header class="page-heading">
+      <div class="eyebrow">A RUNNING RECORD</div>
+      <h1>
+        The archive<span class="blue">.</span>
+      </h1>
+      <p>{all.length} articles. An evolving trail of questions and ideas.</p>
+    </header>
+    {years.map((year) => (
+      <section class="archive-year">
+        <h2>{year}</h2>
+        <div>
+          {[
+            ...new Set(
+              all
+                .filter((a) => a.data.publishedAt.getUTCFullYear() === year)
+                .map((a) => a.data.publishedAt.getUTCMonth()),
+            ),
+          ].map((month) => (
+            <section>
+              <h3 class="eyebrow">
+                {new Date(Date.UTC(year, month)).toLocaleDateString('en', {
+                  month: 'long',
+                  timeZone: 'UTC',
+                })}
+              </h3>
+              {all
+                .filter(
+                  (a) =>
+                    a.data.publishedAt.getUTCFullYear() === year &&
+                    a.data.publishedAt.getUTCMonth() === month,
+                )
+                .map((a) => (
+                  <a class="archive-entry" href={articleUrl(a.id)}>
+                    <time class="mono">{dateLabel(a.data.publishedAt)}</time>
+                    <span>{a.data.title}</span>
+                    <span>↗</span>
+                  </a>
+                ))}
+            </section>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

@@ -1,0 +1,115 @@
+---
+interface Props {
+  title: string;
+  data: { x: number; y: number }[];
+  type?: 'line' | 'scatter' | 'bar' | 'histogram';
+  xLabel?: string;
+  yLabel?: string;
+  label?: string;
+}
+const {
+  title,
+  data,
+  type = 'line',
+  xLabel = 'Step',
+  yLabel = 'Value',
+  label = 'Series',
+} = Astro.props;
+if (!data.length) throw new Error('Chart requires data');
+const minX = Math.min(...data.map((p) => p.x)),
+  maxX = Math.max(...data.map((p) => p.x));
+const minY = Math.min(0, ...data.map((p) => p.y)),
+  maxY = Math.max(...data.map((p) => p.y));
+const x = (v: number) => 55 + ((v - minX) / (maxX - minX || 1)) * 470;
+const y = (v: number) => 225 - ((v - minY) / (maxY - minY || 1)) * 185;
+const points = data.map((p) => `${x(p.x)},${y(p.y)}`).join(' ');
+---
+
+<figure class="chart">
+  <figcaption class="chart-title">{title}</figcaption>
+  <svg
+    viewBox="0 0 570 275"
+    role="img"
+    aria-label={`${title}. ${xLabel} versus ${yLabel}. Data table follows.`}
+  >
+    {[0, 1, 2, 3, 4].map((n) => (
+      <g>
+        <line
+          x1="55"
+          x2="525"
+          y1={40 + n * 46.25}
+          y2={40 + n * 46.25}
+          stroke="var(--line)"
+        />
+        <text x="45" y={44 + n * 46.25} text-anchor="end">
+          {(maxY - ((maxY - minY) * n) / 4).toFixed(1)}
+        </text>
+      </g>
+    ))}
+    <path d="M55 35V225H530" fill="none" stroke="var(--muted)" />
+    {type === 'line' && (
+      <polyline
+        points={points}
+        fill="none"
+        stroke="var(--accent)"
+        stroke-width="2"
+      />
+    )}
+    {data.map((p) =>
+      type === 'bar' || type === 'histogram' ? (
+        <rect
+          x={x(p.x) - Math.min(15, 200 / data.length)}
+          y={Math.min(y(0), y(p.y))}
+          width={Math.min(30, 400 / data.length)}
+          height={Math.abs(y(0) - y(p.y))}
+          fill="var(--accent)"
+        >
+          <title>{`${xLabel}: ${p.x}; ${yLabel}: ${p.y}`}</title>
+        </rect>
+      ) : (
+        <circle
+          cx={x(p.x)}
+          cy={Math.min(y(0), y(p.y))}
+          r={type === 'scatter' ? 4 : 2.5}
+          fill="var(--accent)"
+        >
+          <title>{`${xLabel}: ${p.x}; ${yLabel}: ${p.y}`}</title>
+        </circle>
+      ),
+    )}
+    <text x="290" y="263" text-anchor="middle">
+      {xLabel}
+    </text>
+    <text x="15" y="130" transform="rotate(-90 15 130)" text-anchor="middle">
+      {yLabel}
+    </text>
+    <text x="55" y="244">
+      {minX}
+    </text>
+    <text x="525" y="244" text-anchor="end">
+      {maxX}
+    </text>
+    <text x="520" y="20" text-anchor="end">
+      ━ {label}
+    </text>
+  </svg>
+  <details>
+    <summary>View accessible data</summary>
+    <table>
+      <thead>
+        <tr>
+          <th>{xLabel}</th>
+          <th>{yLabel}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((p) => (
+          <tr>
+            <td>{p.x}</td>
+            <td>{p.y}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</figure>

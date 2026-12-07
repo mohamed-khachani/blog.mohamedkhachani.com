@@ -1,0 +1,26 @@
+---
+import { pageTitle } from '../../lib/seo';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleList from '../../components/blog/ArticleList.astro';
+import { articles } from '../../lib/articles';
+export async function getStaticPaths() {
+  const all = await articles();
+  return [...new Set(all.flatMap((a) => a.data.tags))].map((tag) => ({
+    params: { slug: tag },
+    props: { tag },
+  }));
+}
+const { tag } = Astro.props;
+const all = (await articles()).filter((a) => a.data.tags.includes(tag));
+---
+
+<BaseLayout title={pageTitle(`#${tag}`)}>
+  <div class="shell page-content">
+    <header class="page-heading">
+      <div class="eyebrow">FILED UNDER</div>
+      <h1>#{tag}</h1>
+      <p>Connections across the notebook.</p>
+    </header>
+    <ArticleList all={all} group={`tag-${tag}`} />
+  </div>
+</BaseLayout>
