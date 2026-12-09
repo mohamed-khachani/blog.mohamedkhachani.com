@@ -1,0 +1,45 @@
+name: Daily Production Deployment
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+      timezone: 'Europe/Madrid'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Synchronize production
+        run: |
+          git fetch origin production
+
+          MAIN=$(git rev-parse HEAD)
+          PROD=$(git rev-parse origin/production)
+
+          if [ "$MAIN" = "$PROD" ]; then
+            echo "No new commits. Skipping deployment."
+            exit 0
+          fi
+
+          echo "New commits:"
+          git log --oneline origin/production..HEAD
+
+          git push origin HEAD:production
+
+          echo "Production successfully updated."
